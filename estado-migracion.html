@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progreso de la migración DBF → GestionMutual</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px 48px; background: #f6f8fa; color: #1f2328;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 32px 40px 40px; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 14px; letter-spacing: -0.01em; }
+  h2 { font-size: 21px; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #d8dee4; }
+  p, ul, ol, table, pre, details { margin: 0 0 16px; }
+  ul, ol { padding-left: 26px; }
+  li { margin: 4px 0; }
+  a { color: #0969da; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #eff2f5; padding: 2px 5px; border-radius: 5px; }
+  pre { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
+  pre code { background: none; padding: 0; font-size: 13px; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; display: block; overflow-x: auto; }
+  th, td { border: 1px solid #d0d7de; padding: 7px 12px; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; font-weight: 600; }
+  tr:nth-child(2n) td { background: #fbfcfd; }
+  details { border: 1px solid #d0d7de; border-radius: 8px; padding: 8px 14px; background: #fbfcfd; }
+  summary { cursor: pointer; font-weight: 600; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 22px; }
+  .chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid #d0d7de; background: #f6f8fa; color: #59636e; }
+  .chip.link { background: #ddf4ff; border-color: #b6e3ff; }
+  footer { max-width: 980px; margin: 18px auto 0; color: #59636e; font-size: 12.5px; }
+  @media (max-width: 640px) { body { padding: 16px 10px 32px; } main { padding: 20px 16px 24px; } h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Progreso de la migración DBF → GestionMutual</h1>
+  <div class="meta">
+    <span class="chip">Migración DBF → SQL Server</span>
+    <span class="chip">18 tablas origen</span>
+    <span class="chip">1.542.922 filas</span>
+    <span class="chip link"><a href="https://linear.app/mutual9/document/progreso-de-la-migracion-dbf-gestionmutual-6928f3a39889">Documento original en Linear</a></span>
+  </div>
+<p>Estado del pasaje de datos del sistema viejo (SAM / FoxPro) a GestionMutual.</p>
+<p><strong>Resumen:</strong> 18 tablas origen · la migración está completa en su alcance definido · 1.542.922 filas replicadas en SQL (medición del 10/12/2026).</p>
+<p>La columna <strong>Filas sincronizadas</strong> es lo que el puente SAM ya envió (tabla <code>_SyncMap</code>). El campo <strong>Estado</strong> es el seguimiento manual que se lleva en la app (Integración → Migración de Datos).</p>
+<h2>Estado por tabla</h2>
+<table>
+<thead>
+<tr>
+<th>Tabla</th>
+<th>DBF origen</th>
+<th>En SQL</th>
+<th>Diferencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>USUARIOS</td>
+<td>44</td>
+<td>46</td>
+<td>+2 (SISTEMA y admin)</td>
+</tr>
+<tr>
+<td>PROVINCI</td>
+<td>24</td>
+<td>24</td>
+<td>completo</td>
+</tr>
+<tr>
+<td>ACTIAFIP</td>
+<td>958</td>
+<td>958</td>
+<td>completo</td>
+</tr>
+<tr>
+<td>LOCALIDA</td>
+<td>22.798</td>
+<td>23.040</td>
+<td>+242 (localidades INDEC agregadas)</td>
+</tr>
+<tr>
+<td>HISTOMEX</td>
+<td>89</td>
+<td>88</td>
+<td>−1</td>
+</tr>
+<tr>
+<td>MAESOC</td>
+<td>136.052</td>
+<td>136.047</td>
+<td>−5</td>
+</tr>
+<tr>
+<td>CONFIDEN</td>
+<td>535</td>
+<td>dentro de MAESOC</td>
+<td>—</td>
+</tr>
+<tr>
+<td>MODISOC</td>
+<td>35.506</td>
+<td>35.469 en MAESOC_HISTORICO</td>
+<td>−37</td>
+</tr>
+<tr>
+<td>JURIDICA</td>
+<td>3.091</td>
+<td>1.360</td>
+<td>−1.731</td>
+</tr>
+<tr>
+<td>AFIPSOC</td>
+<td>3.878</td>
+<td>3.863</td>
+<td>−15</td>
+</tr>
+<tr>
+<td>CUOTASOC</td>
+<td>122.640</td>
+<td>105.880</td>
+<td>−16.760</td>
+</tr>
+<tr>
+<td>INAES01</td>
+<td>32.546</td>
+<td>32.531</td>
+<td>−15</td>
+</tr>
+<tr>
+<td>MATRIZ</td>
+<td>4.041</td>
+<td>4.038</td>
+<td>−3</td>
+</tr>
+<tr>
+<td>CLIMUT</td>
+<td>1.699</td>
+<td>1.502</td>
+<td>−197</td>
+</tr>
+<tr>
+<td>MOVMUT</td>
+<td>—</td>
+<td>952.295</td>
+<td>fuera de alcance antes de 2017</td>
+</tr>
+<tr>
+<td>DOCUDIGI</td>
+<td>57.962</td>
+<td>57.947</td>
+<td>−15 (completada)</td>
+</tr>
+<tr>
+<td>PFMUT</td>
+<td>924 + 184.382</td>
+<td>973 vigentes + 184.345 históricos</td>
+<td>−37 históricos</td>
+</tr>
+<tr>
+<td>ESTAMC</td>
+<td>50</td>
+<td>50</td>
+<td>completo</td>
+</tr>
+<tr>
+<td>HISTORY</td>
+<td>1.677</td>
+<td>1.675</td>
+<td>−2 (meses repetidos)</td>
+</tr>
+</tbody></table>
+<p>Dos tablas no tienen destino propio:</p>
+<ul>
+<li><strong>CONFIDEN</strong> (socios confidenciales) se vuelca dentro de <code>MaeSoc</code>.</li>
+<li><strong>MODISOC</strong> (historial de versiones de socios) va a <code>MAESOC_HISTORICO</code>: una fila por cada versión anterior del socio.</li>
+</ul>
+<p>Por eso <code>MaeSoc</code> tiene 171.516 filas: 136.047 vigentes + 35.469 históricas de MODISOC.</p>
+<h2>Las diferencias no son trabajo pendiente</h2>
+<p>Todas las diferencias que quedan son filas del DBF que la API <strong>descarta a propósito</strong>: si el registro apunta a un socio que no existe en el padrón (<code>MAESOC</code>), se omite para no romper la relación. Son registros huérfanos del sistema viejo (cuotas, fichas jurídicas, cuentas o documentos de socios que ya no están en el padrón migrado), no datos perdidos.</p>
+<table>
+<thead>
+<tr>
+<th>Diferencia</th>
+<th>Qué son esas filas</th>
+<th>Motivo del descarte</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CUOTASOC −16.760</td>
+<td>Cuotas pagas (mes/año, importe, fecha de pago)</td>
+<td>Socio inexistente en MAESOC</td>
+</tr>
+<tr>
+<td>JURIDICA −1.731</td>
+<td>Fichas de personas jurídicas / grupos familiares</td>
+<td>El socio jurídico de la CLAVE no existe en MAESOC</td>
+</tr>
+<tr>
+<td>CLIMUT −197</td>
+<td>Cuentas de caja de ahorro (AMC, CTAS$, CUSDOL, LECOP, LECOR)</td>
+<td>Cuenta de socio inexistente o carpeta no migrada</td>
+</tr>
+<tr>
+<td>HISTOMEX −1, AFIPSOC −15, INAES01 −15, MATRIZ −3, MAESOC −5, MODISOC −37, DOCUDIGI −15</td>
+<td>Historial de moneda extranjera, actividades AFIP, presentaciones INAES, matriz de riesgo, padrón, versiones de socios, documentos</td>
+<td>Filas inválidas o de socios inexistentes</td>
+</tr>
+</tbody></table>
+<p>Los DBF siguen creciendo, así que parte de la diferencia también puede ser posterior a la fecha de migración.</p>
+<h2>Movimientos (MOVMUT): alcance definido</h2>
+<p>Se decidió <strong>cargar solo desde 2017</strong>. Los movimientos anteriores (2009–2016, ~649.000 filas) quedan fuera del alcance por decisión, no son un faltante.</p>
+<p>Hoy en SQL hay 952.295 movimientos, todos de 2017 en adelante. El año 2026 coincide casi exacto con el DBF (78.438 vs 78.484); en años previos la comparación directa no es confiable porque los archivos <code>MOVIMxx.DBF</code> del histórico pueden ser acumulativos.</p>
+<h2>DOCUDIGI: resuelto</h2>
+<p>La primera corrida terminó con <code>Cargado 0 · Err 57.962</code> en 8 segundos. No era un problema de los datos: la API devolvía <strong>error 500 en cada lote</strong>.</p>
+<p>Causa: en <code>IntegracionSamController</code>, el método <code>EnsureCachesAsync()</code> tenía vacío el bloque que arma <code>_maeSocNumeroCache</code>, así que quedaba en <code>null</code> y el procesamiento del lote explotaba con <code>NullReferenceException</code> al buscar el socio.</p>
+<p>Corregido en <code>GestionMutual.API/Controllers/Integracion/IntegracionSamController.cs</code> (arma el diccionario número de socio → IdMaeSoc con la versión vigente).</p>
+<p><strong>Resultado tras la corrección:</strong> 57.947 documentos cargados, 57.944 registros en el mapa de sincronización y 0 errores.</p>
+<h2>PFMUT (Ahorro a Término): histórico con vigencia</h2>
+<p>Se migraron las dos tablas de Ahorro a Término, en pesos (tipo 3) y dólares (tipo 4), en una sola corrida: <code>migrar.cmd --tabla PFMUT --historicos</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Origen</th>
+<th>Filas DBF</th>
+<th>En SQL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PFMUT pesos</td>
+<td>896</td>
+<td>944 vigentes</td>
+</tr>
+<tr>
+<td>PFMUT dólares</td>
+<td>28</td>
+<td>29 vigentes</td>
+</tr>
+<tr>
+<td>PFVIEJO pesos</td>
+<td>183.801</td>
+<td>183.764 históricos</td>
+</tr>
+<tr>
+<td>PFVIEJO dólares</td>
+<td>581</td>
+<td>581 históricos</td>
+</tr>
+</tbody></table>
+<p>Los vigentes en SQL quedan por encima del DBF porque SAM sigue moviendo los certificados cerrados a <code>PFVIEJO</code>; lo ya cargado no se borra. La carga es <strong>re-ejecutable</strong>: lo que no cambió se omite por hash.</p>
+<p><strong>El histórico no se mezcla con la cartera.</strong> <code>PfMut</code> sumó <code>VigenciaDesde</code> / <code>VigenciaHasta</code> (migración <code>AgregarVigenciaPfMut</code>): las filas de PFVIEJO se cargan con <code>VigenciaHasta</code> = fecha de vencimiento (<code>FECPAGO</code> está vacío en el 100% del archivo) y las de PFMUT quedan en <code>NULL</code>.</p>
+<p>Sin esa marca, el <code>Max(Numero)+1</code> del alta saltaba a 999.917, porque PFVIEJO trae la numeración vieja de 2015-2019. Hoy el próximo número sale de los vigentes (410.889). Filtran por <code>VigenciaHasta IS NULL</code> el resumen de cartera, el listado, la numeración, los indicadores del socio, los listados AMT y las cadenas de renovación. La ficha y el detalle por id no filtran, para poder abrir un certificado histórico.</p>
+<p><strong>Descartes:</strong> 34 filas de PFVIEJO son duplicados exactos (mismo número, fecha y capital) y se colapsaron; unas pocas más apuntan a socios que no están en el padrón y se omiten.</p>
+<p><strong>Pendientes y decisiones abiertas:</strong></p>
+<ul>
+<li>El <code>PFVIEJO</code> de <code>AMT$\ISTORICO</code> (1997-2007, 89.711 filas) <strong>no</strong> se cargó. El flag <code>--istorico</code> ya está implementado.</li>
+<li><code>FecPago</code> no tiene dato en el origen (ni PFMUT ni PFVIEJO lo cargan), así que quedó en <code>0001-01-01</code>, el mismo marcador que usa el alta nueva. Falta decidir si se deja así, se completa con el vencimiento o la columna pasa a nullable.</li>
+<li>Conviene re-ejecutar <code>--tabla PFMUT --historicos</code> cada tanto, porque PFMUT está viva.</li>
+</ul>
+<p><strong>UI:</strong> el listado &quot;Tipo de listado → AMT históricos&quot; consulta PFVIEJO; el detalle muestra el chip HISTÓRICO, el número del certificado vigente (no el de la ficha original) y el subtítulo &quot;Ficha N.º … · período X de Y&quot;.</p>
+<h2>Estadísticas de Ahorros: EstaMc + History</h2>
+<p>Se migraron las estadísticas de las cinco ramas del ahorro, diarias y mensuales, con <code>--tabla ESTAMC</code> y <code>--tabla HISTORY</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Origen</th>
+<th>Tipo</th>
+<th>Diarias (EstaMc)</th>
+<th>Mensuales (History)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AMC\EstAMC</td>
+<td>1</td>
+<td>10</td>
+<td>375</td>
+</tr>
+<tr>
+<td>AME\EstAME</td>
+<td>2</td>
+<td>10</td>
+<td>338</td>
+</tr>
+<tr>
+<td>AMT$\EstAMT</td>
+<td>3</td>
+<td>10</td>
+<td>375</td>
+</tr>
+<tr>
+<td>AMTU$S\EstAMT</td>
+<td>4</td>
+<td>10</td>
+<td>288</td>
+</tr>
+<tr>
+<td>CTAS$\EstCTA$</td>
+<td>5</td>
+<td>10</td>
+<td>299</td>
+</tr>
+</tbody></table>
+<p>Las diarias cubren del 30/11 al 09/12/2026; los mensuales van de 1994-11 a 2026-11.</p>
+<p>El modelo es común a todas las ramas, así que cada DBF llena su subconjunto de columnas y el resto queda en 0: AMT sólo aporta tasas de capitalización, CapVig, EstDia, Cantidad e IntPCero; AMC aporta CapDep, EstPag, TpsCob y CapPre; CTAS$ sólo TasaEst, CapDep, CuenPos, EstPag y EstAcu. Los campos del DBF sin destino en el modelo (GESTION*, GARAN*, PORCEN*, RACACU/COB, DEUDATOT, IMPGAR/PORCGAR) no los usa ninguna pantalla.</p>
+<p><code>FECHA</code> viene numérica <code>yyyymmdd</code> en los diarios y como fecha real en History: el migrador la normaliza antes de enviar. La clave es <code>tipo|yyyyMMdd</code> y <code>EstaMc</code> / <code>History</code> tienen índice único <code>(TipoAhorro, Fecha)</code>, así que re-ejecutar no duplica.</p>
+<p>AMT$ tiene dos meses repetidos (1998-12-30 y 1999-10-29): se guarda la primera fila, por eso History quedó en 1.675 sobre las 1.677 del DBF.</p>
+<p>La última fecha cargada (09/12/2026) es anterior a hoy, así que no mueve la fecha operativa, y destraba la advertencia &quot;falta el devengamiento de ayer&quot; del cierre diario de AMC.</p>
+<p><strong>Pendiente:</strong> CUSDOL, LECOP y LECOR tienen estadísticas propias (13 filas) pero la tabla <code>TipoAhorro</code> sólo llega al 5 y no hay pantalla para ellas.</p>
+<blockquote>
+<blockquote>
+<blockquote>
+<p>Detalle por tabla</p>
+</blockquote>
+</blockquote>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tabla origen</th>
+<th>Descripción</th>
+<th>Origen</th>
+<th>Filas sincronizadas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>USUARIOS</td>
+<td>Usuarios del sistema viejo</td>
+<td>ARCH-COM</td>
+<td>45</td>
+</tr>
+<tr>
+<td>2</td>
+<td>PROVINCI</td>
+<td>Provincias</td>
+<td>ARCH-COM</td>
+<td>24</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ACTIAFIP</td>
+<td>Actividades AFIP</td>
+<td>ARCH-COM</td>
+<td>958</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LOCALIDA</td>
+<td>Localidades</td>
+<td>ARCH-COM</td>
+<td>22.798</td>
+</tr>
+<tr>
+<td>5</td>
+<td>HISTOMEX</td>
+<td>Historial de moneda extranjera</td>
+<td>ARCH-COM</td>
+<td>86</td>
+</tr>
+<tr>
+<td>6</td>
+<td>MAESOC</td>
+<td>Padrón de socios (vigentes)</td>
+<td>ARCH-COM</td>
+<td>136.047</td>
+</tr>
+<tr>
+<td>7</td>
+<td>CONFIDEN</td>
+<td>Socios confidenciales (se vuelca en MAESOC)</td>
+<td>ARCH-COM</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8</td>
+<td>MODISOC</td>
+<td>Historial de versiones de socios (va a MAESOC_HISTORICO)</td>
+<td>ARCH-COM</td>
+<td>35.469</td>
+</tr>
+<tr>
+<td>9</td>
+<td>JURIDICA</td>
+<td>Personas jurídicas</td>
+<td>ARCH-COM</td>
+<td>1.358</td>
+</tr>
+<tr>
+<td>10</td>
+<td>AFIPSOC</td>
+<td>Actividades AFIP por socio</td>
+<td>ARCH-COM</td>
+<td>3.863</td>
+</tr>
+<tr>
+<td>11</td>
+<td>CUOTASOC</td>
+<td>Cuotas societarias</td>
+<td>ARCH-COM</td>
+<td>105.880</td>
+</tr>
+<tr>
+<td>12</td>
+<td>INAES01</td>
+<td>Presentaciones INAES</td>
+<td>ARCH-COM</td>
+<td>32.531</td>
+</tr>
+<tr>
+<td>13</td>
+<td>MATRIZ</td>
+<td>Matriz de riesgo</td>
+<td>mr</td>
+<td>4.038</td>
+</tr>
+<tr>
+<td>14</td>
+<td>CLIMUT</td>
+<td>Cajas de ahorro</td>
+<td>AMC / CTAS$ / CUSDOL / LECOP / LECOR</td>
+<td>1.502</td>
+</tr>
+<tr>
+<td>15</td>
+<td>MOVMUT</td>
+<td>Movimientos de caja de ahorro (desde 2017)</td>
+<td>ISTORICO</td>
+<td>953.339</td>
+</tr>
+<tr>
+<td>16</td>
+<td>DOCUDIGI</td>
+<td>Documentos digitales</td>
+<td>DDA</td>
+<td>57.944</td>
+</tr>
+<tr>
+<td>17</td>
+<td>PFMUT</td>
+<td>Ahorro a Término (vigentes + históricos)</td>
+<td>AMT$ / AMTU$S</td>
+<td>185.309</td>
+</tr>
+<tr>
+<td>18</td>
+<td>ESTAMC</td>
+<td>Devengamiento diario de todas las ramas</td>
+<td>AMC / AME / AMT$ / AMTU$S / CTAS$</td>
+<td>50</td>
+</tr>
+<tr>
+<td>19</td>
+<td>HISTORY</td>
+<td>Resumen mensual de todas las ramas</td>
+<td>AMC / AME / AMT$ / AMTU$S / CTAS$</td>
+<td>1.675</td>
+</tr>
+</tbody></table>
+<blockquote>
+<blockquote>
+<blockquote>
+</blockquote>
+</blockquote>
+</blockquote>
+<h2>Mantenimiento después de cada carga</h2>
+<p>Las cargas masivas dejan las estadísticas desactualizadas y las consultas se degradan: después de migrar PFVIEJO, una estadística de <code>PfMut</code> quedó con 930 filas sobre 185.318 y las pantallas de Ahorro a Término pasaban de ~50 ms a 1 s (ficha 254 ms, listado de históricos 824 ms).</p>
+<p>Después de cada migración o deploy grande:</p>
+<pre><code class="language-sql">UPDATE STATISTICS dbo.PfMut WITH FULLSCAN;
+EXEC sp_updatestats;
+</code></pre>
+<p>O, desde la terminal:</p>
+<pre><code>sqlcmd -S . -d GestionMutualDB -E -Q &quot;EXEC sp_updatestats;&quot;
+</code></pre>
+<p><code>sp_updatestats</code> recorre la base y actualiza sólo lo que cambió (3,5 s en esta base). Ojo: la base tiene <code>AUTO_UPDATE_STATISTICS_ASYNC = ON</code>, así que cuando el motor decide actualizar lo hace en segundo plano y las consultas siguen con las viejas mientras tanto.</p>
+
+</main>
+<footer>
+  <p>Última actualización en Linear: 10/12/2026, 12:04</p>
+  <p>Snapshot generado: 10/12/2026, 12:20</p>
+</footer>
+</body>
+</html>
